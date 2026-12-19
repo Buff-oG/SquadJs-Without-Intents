@@ -43,7 +43,7 @@ export default class Rcon extends EventEmitter {
     // constants
     this.maximumPacketSize = 4096;
 
-    // internal variables
+    // internal variables and more
     this.connected = false;
     this.autoReconnect = false;
     this.autoReconnectTimeout = null;
