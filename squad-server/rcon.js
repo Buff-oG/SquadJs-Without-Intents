@@ -140,7 +140,8 @@ export default class SquadRcon extends Rcon {
     const match = response.match(/^Next level is ([^,]*), layer is ([^,]*)/);
     return {
       level: match ? (match[1] !== '' ? match[1] : null) : null,
-      layer: match ? (match[2] !== 'To be voted' ? match[2] : null) : null
+      layer: match ? (match[2] !== 'To be voted' ? match[2] : null) : null,
+      toBeVoted: match ? match[2] === 'To be voted' : false
     };
   }
 
@@ -153,7 +154,7 @@ export default class SquadRcon extends Rcon {
 
     for (const line of response.split('\n')) {
       const match = line.match(
-        /^ID: (?<playerID>\d+) \| Online IDs:([^|]+)\| Name: (?<name>.+) \| Team ID: (?<teamID>\d|N\/A) \| Squad ID: (?<squadID>\d+|N\/A) \| Is Leader: (?<isLeader>True|False) \| Role: (?<role>.+)$/
+        /^ID: (?<playerID>\d+) \| Online IDs:([^|]+)\| Name: (?<name>.+) \| Team ID: (?<teamID>\d|N\/A)(?: \| Party ID: [^|]*?)? \| Squad ID: (?<squadID>\d+|N\/A) \| Is Leader: (?<isLeader>True|False) \| Role: (?<role>.+?)(?: \| Vehicle: .*)?$/
       );
       if (!match) continue;
 
@@ -203,20 +204,24 @@ export default class SquadRcon extends Rcon {
     return squads;
   }
 
-  async broadcast(message) {
-    await this.execute(`AdminBroadcast ${message}`);
+  broadcast(message) {
+    return this.execute(`AdminBroadcast ${message}`);
   }
 
-  async warn(anyID, message) {
-    await this.execute(`AdminWarn "${anyID}" ${message}`);
+  setFogOfWar(mode) {
+    return this.execute(`AdminSetFogOfWar ${mode}`);
+  }
+
+  warn(anyID, message) {
+    return this.execute(`AdminWarn "${anyID}" ${message}`);
   }
 
   // 0 = Perm | 1m = 1 minute | 1d = 1 Day | 1M = 1 Month | etc...
-  async ban(anyID, banLength, message) {
-    await this.execute(`AdminBan "${anyID}" ${banLength} ${message}`);
+  ban(anyID, banLength, message) {
+    return this.execute(`AdminBan "${anyID}" ${banLength} ${message}`);
   }
 
-  async switchTeam(anyID) {
-    await this.execute(`AdminForceTeamChange "${anyID}"`);
+  switchTeam(anyID) {
+    return this.execute(`AdminForceTeamChange "${anyID}"`);
   }
 }
